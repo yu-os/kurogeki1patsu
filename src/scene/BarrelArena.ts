@@ -408,7 +408,7 @@ export class BarrelArena {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 0.92;
     container.appendChild(this.renderer.domElement);
 
     // Scene + Studio PMREM Reflections
@@ -419,7 +419,7 @@ export class BarrelArena {
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.envRenderTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
     this.scene.environment = this.envRenderTarget.texture;
-    this.scene.environmentIntensity = 0.72;
+    this.scene.environmentIntensity = 0.42;
     pmrem.dispose();
 
     // Shared PBR textures & smooth curved barrel geometries
@@ -448,18 +448,18 @@ export class BarrelArena {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(Math.max(1, Math.floor(w / 2)), Math.max(1, Math.floor(h / 2))),
-      0.46, // strength: crisp neon glow without washing out faces!
-      0.48, // radius
-      0.86 // high threshold so ONLY emissive neon/lasers/sparks/pillar bloom!
+      0.38, // crisp neon glow
+      0.42, // radius
+      1.15 // >1.0 threshold: diffuse skin/faces/photos NEVER bloom or wash out!
     );
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
 
-    // Bright 3-point + party lighting
-    const hemi = new THREE.HemisphereLight(0xfff1e6, 0x4b247a, 1.32);
+    // Balanced studio 3-point + party lighting (vivid colors, zero white blowout!)
+    const hemi = new THREE.HemisphereLight(0xf6ecff, 0x3f2066, 0.72);
     this.scene.add(hemi);
 
-    const keyDir = new THREE.DirectionalLight(0xfff5dc, 1.35);
+    const keyDir = new THREE.DirectionalLight(0xfff4e0, 0.92);
     keyDir.position.set(3.5, 8.0, 6.0);
     keyDir.castShadow = true;
     keyDir.shadow.mapSize.set(1024, 1024);
@@ -472,15 +472,15 @@ export class BarrelArena {
     keyDir.shadow.bias = -0.0008;
     this.scene.add(keyDir);
 
-    this.topSpot = new THREE.SpotLight(0xffe9b8, 50, 24, Math.PI / 3.8, 0.5, 1.2);
+    this.topSpot = new THREE.SpotLight(0xffe9b8, 18, 24, Math.PI / 3.8, 0.55, 1.3);
     this.topSpot.position.set(0, 8.2, 2.5);
     this.scene.add(this.topSpot);
 
-    this.rimLightLeft = new THREE.PointLight(0x00f5d4, 28, 18, 1.4);
+    this.rimLightLeft = new THREE.PointLight(0x00f5d4, 14, 18, 1.5);
     this.rimLightLeft.position.set(-4.2, 2.4, 2.6);
     this.scene.add(this.rimLightLeft);
 
-    this.rimLightRight = new THREE.PointLight(0xff477e, 30, 18, 1.4);
+    this.rimLightRight = new THREE.PointLight(0xff477e, 15, 18, 1.5);
     this.rimLightRight.position.set(4.2, 2.2, 2.6);
     this.scene.add(this.rimLightRight);
 
@@ -562,7 +562,7 @@ export class BarrelArena {
         new THREE.MeshStandardMaterial({
           color: ac.color,
           emissive: ac.color,
-          emissiveIntensity: 1.5,
+          emissiveIntensity: 1.9,
           roughness: 0.2,
         })
       );
@@ -1810,8 +1810,8 @@ export class BarrelArena {
     const hotLeft = new THREE.Color(0xff3b00);
     this.rimLightLeft.color.copy(coolLeft).lerp(hotLeft, t);
     const pulse = 1 + Math.sin(timeSec * (4 + t * 14)) * (0.12 + t * 0.35);
-    this.rimLightLeft.intensity = (26 + t * 26) * pulse;
-    this.rimLightRight.intensity = (28 + t * 28) * pulse;
+    this.rimLightLeft.intensity = (13 + t * 14) * pulse;
+    this.rimLightRight.intensity = (14 + t * 14) * pulse;
 
     if (this.archFlare > 0) {
       this.archFlare = Math.max(0, this.archFlare - dt * 3.4);
@@ -1819,7 +1819,7 @@ export class BarrelArena {
     this.stageArches.forEach((arch, idx) => {
       const mat = arch.material as THREE.MeshStandardMaterial;
       mat.emissiveIntensity =
-        1.25 + Math.sin(timeSec * (2.5 + t * 6) + idx * 1.5) * 0.35 + this.archFlare * 2.8;
+        1.65 + Math.sin(timeSec * (2.5 + t * 6) + idx * 1.5) * 0.35 + this.archFlare * 2.8;
     });
 
     if (this.lightPillarMesh && this.lightPillarOpacity > 0) {

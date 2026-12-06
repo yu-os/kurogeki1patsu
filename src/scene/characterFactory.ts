@@ -46,8 +46,9 @@ export function createSurrealCharacter(
   const skinColor = presetId === 'custom' ? '#ffd9a8' : preset.skinColor;
   const headMat = new THREE.MeshStandardMaterial({
     color: skinColor,
-    roughness: presetId === 'moai' ? 0.78 : 0.28,
-    metalness: presetId === 'moai' ? 0.12 : 0.05,
+    roughness: presetId === 'moai' ? 0.82 : 0.56,
+    metalness: presetId === 'moai' ? 0.08 : 0.0,
+    envMapIntensity: 0.3,
   });
   const headSphere = new THREE.Mesh(new THREE.SphereGeometry(0.56, 36, 28), headMat);
   headSphere.castShadow = true;
@@ -85,8 +86,9 @@ export function createSurrealCharacter(
 
   const faceMat = new THREE.MeshStandardMaterial({
     map: faceTexture,
-    roughness: 0.28,
-    metalness: 0.03,
+    roughness: 0.68,
+    metalness: 0.0,
+    envMapIntensity: 0.2,
   });
   headGroup.add(new THREE.Mesh(faceGeo, faceMat));
 
