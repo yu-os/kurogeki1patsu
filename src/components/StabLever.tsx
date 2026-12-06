@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Crosshair, Shuffle } from 'lucide-react';
+import { Bot, ChevronRight, Crosshair, Shuffle } from 'lucide-react';
 import { SwordId } from '../types/game';
 import { SWORD_MAP } from '../data/swords';
 
 interface StabLeverProps {
   enabled: boolean;
+  isCpuTurn: boolean;
+  cpuProgress: number;
   hasAimedHole: boolean;
   swordId: SwordId;
   onProgressChange: (progress: number) => void;
@@ -19,6 +21,8 @@ interface StabLeverProps {
  */
 export const StabLever: React.FC<StabLeverProps> = ({
   enabled,
+  isCpuTurn,
+  cpuProgress,
   hasAimedHole,
   swordId,
   onProgressChange,
@@ -119,6 +123,22 @@ export const StabLever: React.FC<StabLeverProps> = ({
     setProgress(0);
     onProgressChange(0);
   };
+
+  if (isCpuTurn) {
+    const p = Math.max(0, Math.min(1, cpuProgress));
+    return (
+      <div className="relative h-14 rounded-2xl border-2 border-cyan-400/70 bg-black/55 backdrop-blur-md overflow-hidden select-none">
+        <div
+          className={`absolute inset-y-0 left-0 bg-gradient-to-r ${sword.badgeBg} opacity-75 transition-[width] duration-75`}
+          style={{ width: `${Math.round(p * 100)}%` }}
+        />
+        <div className="relative z-10 h-full flex items-center justify-center gap-2 text-sm font-black tracking-wider text-cyan-100 drop-shadow">
+          <Bot className="w-4 h-4 text-cyan-300 animate-pulse" />
+          <span>{p > 0.05 ? 'CPU PUSH...' : 'CPU...'}</span>
+        </div>
+      </div>
+    );
+  }
 
   if (!hasAimedHole) {
     return (

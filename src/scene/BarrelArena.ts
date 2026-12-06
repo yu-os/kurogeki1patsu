@@ -825,6 +825,12 @@ export class BarrelArena {
     this.activePlayerColor = hex;
   }
 
+  public spinBarrelImpulse(vel: number): void {
+    if (this.hasExploded || this.previewMode) return;
+    this.targetBarrelYaw = null;
+    this.barrelYawVel = vel;
+  }
+
   public setPushProgress(progress: number): void {
     const clamped = Math.max(0, Math.min(1, progress));
 

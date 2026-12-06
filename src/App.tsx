@@ -23,6 +23,13 @@ function loadSavedConfig(): GameConfig {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<GameConfig>;
+    const playerNames =
+      Array.isArray(parsed.playerNames) && parsed.playerNames.length >= 2 && parsed.playerNames.length <= 8
+        ? parsed.playerNames.map((n, i) => (typeof n === 'string' ? n : `P${i + 1}`))
+        : fallback.playerNames;
+    const playerIsCpu = playerNames.map((_, i) =>
+      Array.isArray(parsed.playerIsCpu) ? Boolean(parsed.playerIsCpu[i]) : false
+    );
     return {
       mode: parsed.mode === 'survival' ? 'survival' : 'oneshot',
       holeCount: parsed.holeCount === 12 || parsed.holeCount === 24 ? parsed.holeCount : 16,
@@ -30,10 +37,8 @@ function loadSavedConfig(): GameConfig {
       swordId: parsed.swordId ?? fallback.swordId,
       characterId: parsed.characterId ?? fallback.characterId,
       customPhotoDataUrl: typeof parsed.customPhotoDataUrl === 'string' ? parsed.customPhotoDataUrl : null,
-      playerNames:
-        Array.isArray(parsed.playerNames) && parsed.playerNames.length >= 2 && parsed.playerNames.length <= 8
-          ? parsed.playerNames.map((n, i) => (typeof n === 'string' ? n : `P${i + 1}`))
-          : fallback.playerNames,
+      playerNames,
+      playerIsCpu,
     };
   } catch {
     return fallback;
@@ -44,7 +49,6 @@ function saveConfig(config: GameConfig): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
   } catch {
-    // If photo exceeds storage quota, persist everything except photo
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -66,6 +70,7 @@ export const App: React.FC = () => {
     createInitialGameState(loadSavedConfig())
   );
   const [muted, setMuted] = useState(false);
+  const [cpuProgress, setCpuProgress] = useState(0);
   const [cameraSplatted, setCameraSplatted] = useState(false);
   const [showResultModal, setShowResultModal] = useState(false);
 
@@ -83,7 +88,6 @@ export const App: React.FC = () => {
     }
   }, []);
 
-  // Persist config changes automatically to localStorage!
   useEffect(() => {
     saveConfig(config);
   }, [config]);
@@ -95,7 +99,8 @@ export const App: React.FC = () => {
     const arena = new BarrelArena(container, {
       onSelectHole: (holeIndex) => {
         setGameState((prev) => {
-          if (prev.phase !== 'aiming') return prev;
+          const cur = prev.players[prev.currentPlayerIndex];
+          if (prev.phase !== 'aiming' || cur?.isCpu) return prev;
           const hole = prev.holes[holeIndex];
           if (!hole || hole.stabbedByPlayerId !== null) return prev;
           return { ...prev, selectedHoleIndex: holeIndex };
@@ -105,6 +110,7 @@ export const App: React.FC = () => {
         setCameraSplatted(true);
       },
       onStabAnimComplete: (holeIndex, isBomb, didFeint) => {
+        setCpuProgress(0);
         setGameState((prev) => resolveStab(prev, holeIndex, didFeint));
         if (isBomb) {
           soundEngine.stopTensionLoop();
@@ -124,7 +130,7 @@ export const App: React.FC = () => {
     };
   }, [clearPendingTimers]);
 
-  // Live 3D Setup Preview sync whenever in 'setup' phase or switching sword/character/photo/holes!
+  // Live 3D Setup Preview sync
   useEffect(() => {
     if (gameState.phase !== 'setup') return;
     const arena = arenaRef.current;
@@ -153,7 +159,8 @@ export const App: React.FC = () => {
       arena.setActivePlayerColor(currentPlayer.color);
     }
 
-    arena.setInteractionEnabled(gameState.phase === 'aiming');
+    const humanCanAct = gameState.phase === 'aiming' && !currentPlayer?.isCpu;
+    arena.setInteractionEnabled(humanCanAct);
     arena.setSelectedHole(gameState.selectedHoleIndex);
 
     const tension = computeTension(gameState);
@@ -161,9 +168,115 @@ export const App: React.FC = () => {
     soundEngine.setTension(tension);
   }, [gameState]);
 
+  const commitStabForHole = useCallback((holeIdx: number) => {
+    const st = stateRef.current;
+    if (st.phase !== 'aiming') return;
+    const hole = st.holes[holeIdx];
+    if (!hole || hole.stabbedByPlayerId !== null) return;
+
+    const feint = shouldTriggerFeint(st, holeIdx);
+    setGameState((prev) => ({ ...prev, phase: 'resolving', selectedHoleIndex: null }));
+    arenaRef.current?.commitStab(holeIdx, hole.isBomb, feint, st.safeCombo + 1);
+  }, []);
+
+  // Expressive CPU Turn Director: spin barrel -> aim hole -> push lever (with occasional tease!) -> stab!
+  const currentPlayer = gameState.players[gameState.currentPlayerIndex];
+  const isCpuTurn = gameState.phase === 'aiming' && Boolean(currentPlayer?.isCpu);
+
+  useEffect(() => {
+    if (!isCpuTurn) {
+      setCpuProgress(0);
+      return;
+    }
+
+    let cancelled = false;
+    const timeouts: number[] = [];
+    let rafId = 0;
+
+    const schedule = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(() => {
+        if (!cancelled) fn();
+      }, ms);
+      timeouts.push(id);
+    };
+
+    const animatePush = (
+      from: number,
+      to: number,
+      durationMs: number,
+      onDone: () => void
+    ) => {
+      const start = performance.now();
+      const step = (now: number) => {
+        if (cancelled) return;
+        const t = Math.min(1, (now - start) / durationMs);
+        // Smooth ease-in-out
+        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const val = from + (to - from) * eased;
+        setCpuProgress(val);
+        arenaRef.current?.setPushProgress(val);
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          onDone();
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    };
+
+    // 1. CPU gives the barrel a playful spin while thinking!
+    const spinDir = Math.random() > 0.5 ? 1 : -1;
+    arenaRef.current?.spinBarrelImpulse(spinDir * (4.5 + Math.random() * 3.0));
+
+    // 2. Pick a random available hole & aim!
+    schedule(() => {
+      const st = stateRef.current;
+      if (st.phase !== 'aiming') return;
+      const available = st.holes.filter((h) => h.stabbedByPlayerId === null);
+      if (available.length === 0) return;
+      const pick = available[Math.floor(Math.random() * available.length)];
+
+      soundEngine.playAimClick();
+      soundEngine.playVoiceAim();
+      setGameState((prev) => ({ ...prev, selectedHoleIndex: pick.index }));
+
+      // 3. Push the lever smoothly (25% chance of cheeky "寸止め" tease!)
+      const tension = computeTension(st);
+      const doTease = tension > 0.2 && Math.random() < 0.28;
+
+      schedule(() => {
+        if (doTease) {
+          // Tease push to 54% -> release -> brief pause -> commit!
+          animatePush(0, 0.54, 460, () => {
+            setCpuProgress(0);
+            arenaRef.current?.setPushProgress(0); // triggers character's relieved "ふぅ〜"!
+            schedule(() => {
+              animatePush(0, 1, 680, () => {
+                commitStabForHole(pick.index);
+              });
+            }, 460);
+          });
+        } else {
+          animatePush(0, 1, 760, () => {
+            commitStabForHole(pick.index);
+          });
+        }
+      }, 520);
+    }, 520);
+
+    return () => {
+      cancelled = true;
+      timeouts.forEach((id) => clearTimeout(id));
+      cancelAnimationFrame(rafId);
+      setCpuProgress(0);
+      arenaRef.current?.setPushProgress(0);
+    };
+  }, [isCpuTurn, gameState.currentPlayerIndex, gameState.round, gameState.totalStabbedCount, commitStabForHole]);
+
   const beginRoundOnArena = useCallback(async (nextState: GameState) => {
     setCameraSplatted(false);
     setShowResultModal(false);
+    setCpuProgress(0);
     if (arenaRef.current) {
       await arenaRef.current.setupRound({
         holes: nextState.holes,
@@ -202,6 +315,7 @@ export const App: React.FC = () => {
     soundEngine.stopTensionLoop();
     setCameraSplatted(false);
     setShowResultModal(false);
+    setCpuProgress(0);
     setGameState((prev) => ({
       ...prev,
       phase: 'setup',
@@ -226,19 +340,14 @@ export const App: React.FC = () => {
 
   const handleCommitStab = useCallback(() => {
     const st = stateRef.current;
-    if (st.phase !== 'aiming' || st.selectedHoleIndex === null) return;
-    const holeIdx = st.selectedHoleIndex;
-    const hole = st.holes[holeIdx];
-    if (!hole || hole.stabbedByPlayerId !== null) return;
-
-    const feint = shouldTriggerFeint(st, holeIdx);
-    setGameState((prev) => ({ ...prev, phase: 'resolving', selectedHoleIndex: null }));
-    arenaRef.current?.commitStab(holeIdx, hole.isBomb, feint, st.safeCombo + 1);
-  }, []);
+    if (st.selectedHoleIndex === null) return;
+    commitStabForHole(st.selectedHoleIndex);
+  }, [commitStabForHole]);
 
   const handleQuickAimRandom = useCallback(() => {
     const st = stateRef.current;
-    if (st.phase !== 'aiming') return;
+    const cur = st.players[st.currentPlayerIndex];
+    if (st.phase !== 'aiming' || cur?.isCpu) return;
     const available = st.holes.filter((h) => h.stabbedByPlayerId === null);
     if (available.length === 0) return;
     const pick = available[Math.floor(Math.random() * available.length)];
@@ -257,6 +366,7 @@ export const App: React.FC = () => {
         <GameHud
           state={gameState}
           muted={muted}
+          cpuProgress={cpuProgress}
           cameraSplatted={cameraSplatted}
           showResultModal={showResultModal}
           onToggleMute={handleToggleMute}

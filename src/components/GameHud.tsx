@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Settings, Skull, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Bot, Settings, Skull, Trophy, Volume2, VolumeX } from 'lucide-react';
 import { GameState } from '../types/game';
 import { computeTension } from '../engine/gameLogic';
 import { StabLever } from './StabLever';
@@ -7,6 +7,7 @@ import { StabLever } from './StabLever';
 interface GameHudProps {
   state: GameState;
   muted: boolean;
+  cpuProgress: number;
   cameraSplatted: boolean;
   showResultModal: boolean;
   onToggleMute: () => void;
@@ -21,6 +22,7 @@ interface GameHudProps {
 export const GameHud: React.FC<GameHudProps> = ({
   state,
   muted,
+  cpuProgress,
   cameraSplatted,
   showResultModal,
   onToggleMute,
@@ -48,7 +50,7 @@ export const GameHud: React.FC<GameHudProps> = ({
   const currentPlayer = state.players[state.currentPlayerIndex];
   const remainingHoles = state.holes.filter((h) => h.stabbedByPlayerId === null).length;
   const tension = computeTension(state);
-  const canAct = state.phase === 'aiming';
+  const canAct = state.phase === 'aiming' && !currentPlayer.isCpu;
   const loser = state.players.find((p) => p.id === state.lastLoserId);
   const winner = state.players.find((p) => p.id === state.winnerId);
   const aliveCount = state.players.filter((p) => p.alive).length;
@@ -183,6 +185,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 className="w-3.5 h-3.5 rounded-full shrink-0 ring-4 ring-white/30 animate-pulse"
                 style={{ backgroundColor: currentPlayer.color }}
               />
+              {currentPlayer.isCpu && <Bot className="w-6 h-6 text-cyan-300 shrink-0" />}
               <span className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
                 {currentPlayer.name}
               </span>
@@ -208,6 +211,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{ backgroundColor: p.color }}
                   />
+                  {p.isCpu && <Bot className="w-3 h-3 text-cyan-300 shrink-0" />}
                   <span className="max-w-[74px] truncate">{p.name}</span>
                   {!p.alive && <Skull className="w-3 h-3 text-rose-400" />}
                 </div>
@@ -233,6 +237,8 @@ export const GameHud: React.FC<GameHudProps> = ({
 
             <StabLever
               enabled={canAct}
+              isCpuTurn={currentPlayer.isCpu}
+              cpuProgress={cpuProgress}
               hasAimedHole={state.selectedHoleIndex !== null}
               swordId={state.config.swordId}
               onProgressChange={onLeverProgress}

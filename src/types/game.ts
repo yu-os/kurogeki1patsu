@@ -35,6 +35,7 @@ export interface PlayerState {
   name: string;
   color: string;
   alive: boolean;
+  isCpu: boolean;
   stabsSurvived: number;
 }
 
@@ -56,6 +57,7 @@ export interface GameConfig {
   characterId: CharacterPresetId;
   customPhotoDataUrl: string | null;
   playerNames: string[];
+  playerIsCpu: boolean[];
 }
 
 export type TurnBannerKind = 'safe' | 'feint' | 'boom' | 'eliminated';

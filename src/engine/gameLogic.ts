@@ -22,6 +22,7 @@ export function createDefaultConfig(): GameConfig {
     characterId: 'higeoji',
     customPhotoDataUrl: null,
     playerNames: ['プレイヤー1', 'プレイヤー2', 'プレイヤー3'],
+    playerIsCpu: [false, false, false],
   };
 }
 
@@ -75,13 +76,17 @@ export function generateHoles(holeCount: 12 | 16 | 24, bombCount: 1 | 2 | 3): Ho
 }
 
 export function createInitialGameState(config: GameConfig): GameState {
-  const players: PlayerState[] = config.playerNames.map((rawName, i) => ({
-    id: `p-${i + 1}`,
-    name: rawName.trim() || `P${i + 1}`,
-    color: PLAYER_COLORS[i % PLAYER_COLORS.length],
-    alive: true,
-    stabsSurvived: 0,
-  }));
+  const players: PlayerState[] = config.playerNames.map((rawName, i) => {
+    const isCpu = Boolean(config.playerIsCpu[i]);
+    return {
+      id: `p-${i + 1}`,
+      name: rawName.trim() || (isCpu ? `CPU${i}` : `P${i + 1}`),
+      color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+      alive: true,
+      isCpu,
+      stabsSurvived: 0,
+    };
+  });
 
   return {
     config,
