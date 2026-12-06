@@ -1,0 +1,18 @@
+{
+  "name": "黒撃一発 - KUROGEKI 1PATSU",
+  "short_name": "黒撃一発",
+  "description": "物理爆散×カード駆け引き！スマホ1台で盛り上がる3Dシュール黒ひげパーティーゲーム",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140b24",
+  "theme_color": "#140b24",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

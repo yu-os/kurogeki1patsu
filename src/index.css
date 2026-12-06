@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: #140b24;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@keyframes slam-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.65) rotate(-4deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.95) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes speedline-spin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) scale(1.1);
+  }
+  50% {
+    transform: translate(-50%, -50%) rotate(180deg) scale(1.22);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg) scale(1.1);
+  }
+}
+
+@keyframes glass-flash {
+  0% {
+    opacity: 1;
+    transform: scale(0.88);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+}
+
+@keyframes float-bounce {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.animate-slam-in {
+  animation: slam-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-speedlines {
+  animation: speedline-spin 14s linear infinite;
+}
+
+.animate-glass-crack {
+  animation: glass-flash 0.26s ease-out forwards;
+}
+
+@keyframes safe-edge-flash {
+  0% {
+    opacity: 0.95;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.animate-safe-flash {
+  animation: safe-edge-flash 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-bounce {
+  animation: float-bounce 1.8s ease-in-out infinite;
+}
+
+/* Safe scrollbar hiding for horizontal player strip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
