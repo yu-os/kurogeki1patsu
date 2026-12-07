@@ -1,7 +1,7 @@
 {
-  "name": "黒撃一発 - KUROGEKI 1PATSU",
-  "short_name": "黒撃一発",
-  "description": "物理爆散×カード駆け引き！スマホ1台で盛り上がる3Dシュール黒ひげパーティーゲーム",
+  "name": "ドパガキキイッパツ",
+  "short_name": "ドパガキキイッパツ",
+  "description": "物理爆散3D黒ひげパーティーゲーム！1人vsCPUもみんなで対戦も",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

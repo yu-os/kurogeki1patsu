@@ -152,8 +152,8 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
     <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between text-white">
       {/* Top Floating Title over Transparent Live 3D Preview Window (~35% height!) */}
       <div className="px-4 pt-3 text-center shrink-0">
-        <h1 className="text-3xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)]">
-          黒撃一発
+        <h1 className="text-2xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] whitespace-nowrap">
+          ドパガキキイッパツ
         </h1>
       </div>
 
