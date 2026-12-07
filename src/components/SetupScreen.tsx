@@ -1,10 +1,18 @@
 import React, { useRef } from 'react';
-import { Bot, Camera, Flame, Minus, Plus, Skull, Swords, User, Users } from 'lucide-react';
+import { Bot, Camera, Minus, Plus, User } from 'lucide-react';
 import { CharacterPresetId, GameConfig, GameMode, SwordId } from '../types/game';
 import { SWORDS } from '../data/swords';
 import { CHARACTER_PRESETS } from '../data/characters';
 import { PLAYER_COLORS } from '../engine/gameLogic';
 import { soundEngine } from '../audio/soundEngine';
+import {
+  BombIcon,
+  BoomStarIcon,
+  CharacterIcon,
+  CrownBadgeIcon,
+  HoleRingIcon,
+  SwordIcon,
+} from './GameIcons';
 
 interface SetupScreenProps {
   config: GameConfig;
@@ -50,7 +58,6 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
     soundEngine.playAimClick();
     const names = [...config.playerNames];
     const cpus = [...config.playerIsCpu];
-    // If currently in solo vs CPU mode (P1 human, everyone else CPU), new slots default to CPU!
     const isSoloVsCpu = !cpus[0] && cpus.slice(1).every(Boolean);
     while (names.length < nextCount) {
       const idx = names.length;
@@ -68,12 +75,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
     soundEngine.playAimClick();
     const isAlreadySolo = !config.playerIsCpu[0] && config.playerIsCpu.slice(1).every(Boolean);
     if (isAlreadySolo) {
-      // Switch back to all human!
       const names = config.playerNames.map((_, i) => `プレイヤー${i + 1}`);
       const cpus = config.playerNames.map(() => false);
       onChange({ ...config, playerNames: names, playerIsCpu: cpus });
     } else {
-      // Instant 1P vs CPU setup!
       const count = config.playerNames.length;
       const names = config.playerNames.map((_, i) => (i === 0 ? 'あなた' : count === 2 ? 'CPU' : `CPU${i}`));
       const cpus = config.playerNames.map((_, i) => i !== 0);
@@ -84,7 +89,6 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
   const togglePlayerCpu = (idx: number) => {
     soundEngine.playAimClick();
     const cpus = config.playerIsCpu.map((v, i) => (i === idx ? !v : v));
-    // Ensure at least 1 human or allow toggle smoothly; auto-rename default placeholder names
     const names = config.playerNames.map((n, i) => {
       if (i !== idx) return n;
       const becomingCpu = cpus[i];
@@ -149,84 +153,86 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
   };
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between text-white">
-      {/* Top Floating Title over Transparent Live 3D Preview Window (~35% height!) */}
-      <div className="px-4 pt-3 text-center shrink-0">
-        <h1 className="text-2xl sm:text-4xl font-black tracking-tight bg-gradient-to-r from-amber-300 via-rose-400 to-cyan-300 bg-clip-text text-transparent drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] whitespace-nowrap">
+    <div className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between text-[#18121E]">
+      {/* Comic Tilted Logo over Live 3D Barrel Stage */}
+      <div
+        className="px-3 text-center shrink-0"
+        style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+      >
+        <h1 className="inline-block -rotate-2 toy-logo-text text-[26px] sm:text-4xl tracking-tight whitespace-nowrap leading-none">
           ドパガキキイッパツ
         </h1>
       </div>
 
-      {/* Bottom Frosted Glass Sheet (leaves top ~36% open & interactive for the live 3D barrel/char/sword!) */}
-      <div className="pointer-events-auto relative flex flex-col max-h-[64vh] w-full max-w-lg mx-auto rounded-t-3xl bg-[#150a2a]/82 border-t border-x border-white/15 backdrop-blur-xl shadow-[0_-12px_40px_rgba(0,0,0,0.55)] overflow-hidden">
-        {/* Scrollable Compact Controls */}
-        <div className="flex-1 overflow-y-auto touch-pan-y px-4 pt-4 pb-24 space-y-3">
-          {/* 1. Players (Supports Solo vs CPU & Mixed Human/CPU!) */}
-          <section className="rounded-2xl bg-white/[0.06] border border-white/10 p-3">
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-1.5 font-black text-xs tracking-wider text-white/80">
-                <Users className="w-4 h-4 text-cyan-400" />
-                <span>プレイヤー ({config.playerNames.length})</span>
+      {/* Unified Opaque Toy-Pop Board Drawer (Zero AI Glassmorphism!) */}
+      <div className="pointer-events-auto relative flex flex-col max-h-[63vh] w-full max-w-lg mx-auto rounded-t-[28px] toy-sheet border-b-0 overflow-hidden">
+        {/* Scrollable Toy Controls */}
+        <div className="flex-1 overflow-y-auto touch-pan-y px-4 pt-4 pb-24 space-y-5">
+          {/* 1. Players */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 -rotate-1 rounded-lg bg-[#18121E] text-[#FFD233] font-display text-xs tracking-wide">
+                <span>プレイヤー</span>
+                <span className="text-white">{config.playerNames.length}人</span>
               </div>
+
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={toggleSoloCpuPreset}
-                  className={`h-7 px-2.5 rounded-lg text-[11px] font-black border flex items-center gap-1 active:scale-95 transition ${
+                  className={`toy-btn h-8 px-2.5 rounded-xl text-xs font-black flex items-center gap-1 ${
                     isSoloCpuActive
-                      ? 'bg-cyan-500/30 border-cyan-400 text-cyan-200 shadow-[0_0_12px_rgba(0,245,212,0.35)]'
-                      : 'bg-white/10 border-white/15 text-white/75'
+                      ? 'bg-[#00C8B4] text-[#18121E]'
+                      : 'bg-white text-[#18121E]'
                   }`}
                 >
-                  <Bot className="w-3.5 h-3.5" />
+                  <Bot className="w-3.5 h-3.5 stroke-[2.6]" />
                   <span>1人vsCPU</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => updatePlayerCount(-1)}
                   disabled={config.playerNames.length <= 2}
-                  className="w-7 h-7 rounded-lg bg-white/10 active:scale-90 disabled:opacity-30 flex items-center justify-center transition"
+                  className="toy-btn w-8 h-8 rounded-xl bg-white disabled:opacity-40 flex items-center justify-center"
                   aria-label="減らす"
                 >
-                  <Minus className="w-3.5 h-3.5" />
+                  <Minus className="w-4 h-4 stroke-[3]" />
                 </button>
                 <button
                   type="button"
                   onClick={() => updatePlayerCount(1)}
                   disabled={config.playerNames.length >= 8}
-                  className="w-7 h-7 rounded-lg bg-cyan-500/30 border border-cyan-400/40 active:scale-90 disabled:opacity-30 flex items-center justify-center transition"
+                  className="toy-btn w-8 h-8 rounded-xl bg-[#FFD233] disabled:opacity-40 flex items-center justify-center"
                   aria-label="増やす"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-4 h-4 stroke-[3]" />
                 </button>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               {config.playerNames.map((name, idx) => {
                 const isCpu = Boolean(config.playerIsCpu[idx]);
                 return (
                   <div
                     key={idx}
-                    className={`flex items-center gap-1.5 rounded-xl bg-black/35 border px-2 py-1.5 focus-within:border-cyan-400/70 ${
-                      isCpu ? 'border-cyan-500/40' : 'border-white/10'
+                    className={`flex items-center gap-1.5 rounded-xl px-2 py-1.5 border-[2.5px] border-[#18121E] shadow-[0_3px_0_#18121E] ${
+                      isCpu ? 'bg-[#D8FAF5]' : 'bg-white'
                     }`}
                   >
                     <button
                       type="button"
                       onClick={() => togglePlayerCpu(idx)}
-                      className={`w-6 h-6 rounded-lg shrink-0 flex items-center justify-center transition active:scale-90 ${
-                        isCpu
-                          ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-400/50'
-                          : 'bg-white/10 text-white/80'
+                      className={`w-6 h-6 rounded-lg border-2 border-[#18121E] shrink-0 flex items-center justify-center active:translate-y-0.5 transition ${
+                        isCpu ? 'bg-[#00C8B4] text-[#18121E]' : 'bg-[#FFD233] text-[#18121E]'
                       }`}
                       title={isCpu ? 'CPU' : '人間'}
                       aria-label={isCpu ? 'CPU切替' : '人間切替'}
                     >
-                      {isCpu ? <Bot className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+                      {isCpu ? <Bot className="w-3.5 h-3.5 stroke-[2.5]" /> : <User className="w-3.5 h-3.5 stroke-[2.5]" />}
                     </button>
                     <span
-                      className="w-2 h-2 rounded-full shrink-0"
+                      className="w-2.5 h-2.5 rounded-full border-[1.5px] border-[#18121E] shrink-0"
                       style={{ backgroundColor: PLAYER_COLORS[idx % PLAYER_COLORS.length] }}
                     />
                     <input
@@ -235,7 +241,7 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
                       maxLength={10}
                       onChange={(e) => updatePlayerName(idx, e.target.value)}
                       placeholder={isCpu ? `CPU${idx}` : `P${idx + 1}`}
-                      className="w-full min-w-0 bg-transparent text-xs font-bold text-white outline-none placeholder:text-white/30 select-text"
+                      className="w-full min-w-0 bg-transparent text-xs font-black text-[#18121E] outline-none placeholder:text-[#18121E]/35 select-text"
                     />
                   </div>
                 );
@@ -243,13 +249,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
             </div>
           </section>
 
-          {/* 2. Sword Selector */}
-          <section className="rounded-2xl bg-white/[0.06] border border-white/10 p-3">
-            <div className="flex items-center gap-1.5 font-black text-xs tracking-wider text-white/80 mb-2">
-              <Swords className="w-4 h-4 text-amber-400" />
-              <span>剣</span>
+          {/* 2. Sword Selector (Custom Comic SVG Icons!) */}
+          <section className="space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 -rotate-1 rounded-lg bg-[#FF3355] text-white border-2 border-[#18121E] font-display text-xs tracking-wide">
+              <span>剣をえらぶ</span>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
+
+            <div className="grid grid-cols-3 gap-2">
               {SWORDS.map((sword) => {
                 const selected = config.swordId === sword.id;
                 return (
@@ -257,14 +263,14 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
                     key={sword.id}
                     type="button"
                     onClick={() => setSword(sword.id)}
-                    className={`flex flex-col items-center justify-center rounded-xl py-2 px-1.5 border transition active:scale-95 ${
+                    className={`toy-btn flex flex-col items-center justify-center rounded-2xl py-2 px-1 ${
                       selected
-                        ? 'bg-amber-500/25 border-amber-400 shadow-[0_0_14px_rgba(255,190,11,0.35)]'
-                        : 'bg-black/30 border-white/10'
+                        ? 'bg-[#FFD233] -translate-y-0.5'
+                        : 'bg-white'
                     }`}
                   >
-                    <span className="text-xl leading-none mb-1">{sword.emoji}</span>
-                    <span className="text-[11px] font-black text-center leading-tight truncate w-full">
+                    <SwordIcon id={sword.id} className="w-9 h-9 mb-0.5" />
+                    <span className="text-[11px] font-black text-[#18121E] text-center leading-tight truncate w-full px-1">
                       {sword.name}
                     </span>
                   </button>
@@ -273,14 +279,13 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
             </div>
           </section>
 
-          {/* 3. Character + Photo */}
-          <section className="rounded-2xl bg-white/[0.06] border border-white/10 p-3">
-            <div className="flex items-center gap-1.5 font-black text-xs tracking-wider text-white/80 mb-2">
-              <Flame className="w-4 h-4 text-rose-400" />
-              <span>キャラ</span>
+          {/* 3. Character Selector + Photo */}
+          <section className="space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rotate-1 rounded-lg bg-[#2D8CFF] text-white border-2 border-[#18121E] font-display text-xs tracking-wide">
+              <span>中身のキャラ</span>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-3 gap-2">
               {CHARACTER_PRESETS.map((char) => {
                 const selected = config.characterId === char.id;
                 return (
@@ -288,14 +293,12 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
                     key={char.id}
                     type="button"
                     onClick={() => setCharacter(char.id)}
-                    className={`flex flex-col items-center justify-center rounded-xl py-2 px-1.5 border transition active:scale-95 ${
-                      selected
-                        ? 'bg-rose-500/25 border-rose-400 shadow-[0_0_14px_rgba(255,59,107,0.35)]'
-                        : 'bg-black/30 border-white/10'
+                    className={`toy-btn flex flex-col items-center justify-center rounded-2xl py-2 px-1 ${
+                      selected ? 'bg-[#FFD233]' : 'bg-white'
                     }`}
                   >
-                    <span className="text-xl leading-none mb-1">{char.emoji}</span>
-                    <span className="text-[11px] font-black text-center leading-tight truncate w-full">
+                    <CharacterIcon id={char.id} className="w-9 h-9 mb-0.5" />
+                    <span className="text-[11px] font-black text-[#18121E] text-center leading-tight truncate w-full px-1">
                       {char.name}
                     </span>
                   </button>
@@ -305,22 +308,24 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex flex-col items-center justify-center rounded-xl py-1.5 px-1.5 border border-dashed transition active:scale-95 ${
+                className={`toy-btn flex flex-col items-center justify-center rounded-2xl py-2 px-1 ${
                   config.characterId === 'custom' && config.customPhotoDataUrl
-                    ? 'bg-amber-500/25 border-amber-400 shadow-[0_0_14px_rgba(255,190,11,0.35)]'
-                    : 'bg-black/30 border-cyan-400/50'
+                    ? 'bg-[#FFD233]'
+                    : 'bg-[#D8FAF5]'
                 }`}
               >
                 {config.customPhotoDataUrl ? (
                   <img
                     src={config.customPhotoDataUrl}
                     alt="写真"
-                    className="w-6 h-6 rounded-full object-cover border-2 border-amber-300 mb-1"
+                    className="w-8 h-8 rounded-full object-cover border-[2.5px] border-[#18121E] mb-1"
                   />
                 ) : (
-                  <Camera className="w-5 h-5 text-cyan-300 mb-1" />
+                  <div className="w-8 h-8 rounded-full bg-[#00C8B4] border-[2.5px] border-[#18121E] flex items-center justify-center mb-1">
+                    <Camera className="w-4 h-4 text-[#18121E] stroke-[2.6]" />
+                  </div>
                 )}
-                <span className="text-[11px] font-black text-cyan-200 leading-tight">写真</span>
+                <span className="text-[11px] font-black text-[#18121E] leading-tight">写真</span>
               </button>
               <input
                 ref={fileInputRef}
@@ -333,50 +338,48 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
           </section>
 
           {/* 4. Rules */}
-          <section className="rounded-2xl bg-white/[0.06] border border-white/10 p-3 space-y-2">
-            <div className="flex items-center gap-1.5 font-black text-xs tracking-wider text-white/80">
-              <Skull className="w-4 h-4 text-fuchsia-400" />
+          <section className="space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 -rotate-1 rounded-lg bg-[#18121E] text-white font-display text-xs tracking-wide">
               <span>ルール</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => setMode('oneshot')}
-                className={`rounded-xl py-2 px-2 text-xs font-black border transition ${
-                  config.mode === 'oneshot'
-                    ? 'bg-rose-500/25 border-rose-400 text-white'
-                    : 'bg-black/30 border-white/10 text-white/55'
+                className={`toy-btn rounded-xl py-2 px-2 text-xs font-black flex items-center justify-center gap-1.5 ${
+                  config.mode === 'oneshot' ? 'bg-[#FF3355] text-white' : 'bg-white text-[#18121E]'
                 }`}
               >
-                💥 1発アウト
+                <BoomStarIcon className="w-5 h-5 shrink-0" />
+                <span>1発アウト</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode('survival')}
-                className={`rounded-xl py-2 px-2 text-xs font-black border transition ${
-                  config.mode === 'survival'
-                    ? 'bg-fuchsia-500/25 border-fuchsia-400 text-white'
-                    : 'bg-black/30 border-white/10 text-white/55'
+                className={`toy-btn rounded-xl py-2 px-2 text-xs font-black flex items-center justify-center gap-1.5 ${
+                  config.mode === 'survival' ? 'bg-[#FFD233] text-[#18121E]' : 'bg-white text-[#18121E]'
                 }`}
               >
-                👑 サバイバル
+                <CrownBadgeIcon className="w-5 h-5 shrink-0" />
+                <span>サバイバル</span>
               </button>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
-                <div className="text-[10px] font-bold text-white/50">穴</div>
-                <div className="grid grid-cols-3 gap-1">
+                <div className="flex items-center gap-1 text-[11px] font-black text-[#18121E]/75">
+                  <HoleRingIcon className="w-4 h-4" />
+                  <span>穴の数</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
                   {([12, 16, 24] as const).map((cnt) => (
                     <button
                       key={cnt}
                       type="button"
                       onClick={() => setHoleCount(cnt)}
-                      className={`rounded-lg py-1.5 text-xs font-black border transition ${
-                        config.holeCount === cnt
-                          ? 'bg-cyan-500/25 border-cyan-400 text-white'
-                          : 'bg-black/30 border-white/10 text-white/55'
+                      className={`toy-btn rounded-xl py-1.5 text-xs font-black ${
+                        config.holeCount === cnt ? 'bg-[#00C8B4] text-[#18121E]' : 'bg-white text-[#18121E]'
                       }`}
                     >
                       {cnt}
@@ -386,17 +389,18 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
               </div>
 
               <div className="space-y-1">
-                <div className="text-[10px] font-bold text-white/50">💣 爆弾</div>
-                <div className="grid grid-cols-3 gap-1">
+                <div className="flex items-center gap-1 text-[11px] font-black text-[#18121E]/75">
+                  <BombIcon className="w-4 h-4" />
+                  <span>爆弾</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
                   {([1, 2, 3] as const).map((b) => (
                     <button
                       key={b}
                       type="button"
                       onClick={() => setBombCount(b)}
-                      className={`rounded-lg py-1.5 text-xs font-black border transition ${
-                        config.bombCount === b
-                          ? 'bg-amber-500/25 border-amber-400 text-white'
-                          : 'bg-black/30 border-white/10 text-white/55'
+                      className={`toy-btn rounded-xl py-1.5 text-xs font-black ${
+                        config.bombCount === b ? 'bg-[#FF3355] text-white' : 'bg-white text-[#18121E]'
                       }`}
                     >
                       {b}
@@ -408,8 +412,11 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
           </section>
         </div>
 
-        {/* Sticky Bottom Start CTA inside Sheet */}
-        <div className="absolute bottom-0 inset-x-0 p-3.5 bg-gradient-to-t from-[#120824] via-[#120824]/95 to-transparent">
+        {/* Physical Arcade Red START Button */}
+        <div
+          className="absolute bottom-0 inset-x-0 px-4 pt-3 bg-gradient-to-t from-[#FFF8E7] via-[#FFF8E7] to-[#FFF8E7]/0"
+          style={{ paddingBottom: 'max(0.85rem, env(safe-area-inset-bottom))' }}
+        >
           <button
             type="button"
             onClick={() => {
@@ -417,9 +424,10 @@ export const SetupScreen: React.FC<SetupScreenProps> = ({ config, onChange, onSt
               soundEngine.playStartConfirm();
               onStart();
             }}
-            className="w-full py-3.5 rounded-2xl font-black text-lg tracking-widest bg-gradient-to-r from-rose-500 via-amber-500 to-fuchsia-500 text-white shadow-[0_0_26px_rgba(255,59,107,0.55)] active:scale-[0.97] transition"
+            className="toy-btn-lg w-full py-3.5 rounded-2xl bg-[#FF3355] text-white font-display text-xl tracking-wider flex items-center justify-center gap-2"
           >
-            🔥 START
+            <BoomStarIcon className="w-6 h-6" />
+            <span>ゲームスタート</span>
           </button>
         </div>
       </div>

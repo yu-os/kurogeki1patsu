@@ -1,8 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Bot, Settings, Skull, Trophy, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Bot, Settings, Skull, Volume2, VolumeX } from 'lucide-react';
 import { GameState } from '../types/game';
 import { computeTension } from '../engine/gameLogic';
 import { StabLever } from './StabLever';
+import {
+  BombIcon,
+  BoomStarIcon,
+  CrownBadgeIcon,
+  FlameBadgeIcon,
+  HoleRingIcon,
+} from './GameIcons';
 
 interface GameHudProps {
   state: GameState;
@@ -78,7 +85,7 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <polygon
                   key={i}
                   points="300,300 293,0 307,0"
-                  fill={tension > 0.72 ? '#ff2a5f' : '#ffbe0b'}
+                  fill={tension > 0.72 ? '#ff3355' : '#ffd233'}
                   opacity={i % 2 === 0 ? 0.32 : 0.16}
                   transform={`rotate(${angle} 300 300)`}
                 />
@@ -89,17 +96,17 @@ export const GameHud: React.FC<GameHudProps> = ({
             className="absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at center, transparent 42%, rgba(255, 20, 75, 0.38) 100%)',
+                'radial-gradient(circle at center, transparent 42%, rgba(255, 51, 85, 0.36) 100%)',
             }}
           />
         </div>
       )}
 
-      {/* 2. Subtle Camera Glass Crack */}
+      {/* 2. Camera Glass Crack */}
       {cameraSplatted && (
         <div className="pointer-events-none fixed inset-0 z-20 animate-glass-crack">
           <svg viewBox="0 0 400 800" preserveAspectRatio="none" className="w-full h-full">
-            <g stroke="rgba(255,255,255,0.82)" strokeLinecap="round" fill="none">
+            <g stroke="rgba(255,255,255,0.84)" strokeLinecap="round" fill="none">
               <circle cx="200" cy="360" r="24" strokeWidth="3.5" opacity="0.65" />
               <path d="M200 360 L120 180 L70 90" strokeWidth="3" />
               <path d="M200 360 L290 150 L360 60" strokeWidth="3.2" />
@@ -116,7 +123,7 @@ export const GameHud: React.FC<GameHudProps> = ({
         </div>
       )}
 
-      {/* 2.5. Dopamine Edge-Glow Burst on SAFE! */}
+      {/* 2.5. SAFE Dopamine Edge-Glow */}
       {state.banner && (state.banner.kind === 'safe' || state.banner.kind === 'feint') && (
         <div
           key={`flash-${state.banner.id}`}
@@ -124,111 +131,121 @@ export const GameHud: React.FC<GameHudProps> = ({
           style={{
             boxShadow:
               state.safeCombo >= 4
-                ? 'inset 0 0 90px 26px rgba(255, 209, 102, 0.85), inset 0 0 36px 8px rgba(0, 245, 212, 0.9)'
-                : 'inset 0 0 75px 20px rgba(0, 245, 212, 0.8), inset 0 0 28px 6px rgba(255, 255, 255, 0.7)',
+                ? 'inset 0 0 90px 26px rgba(255, 210, 51, 0.88), inset 0 0 36px 8px rgba(0, 200, 180, 0.9)'
+                : 'inset 0 0 75px 20px rgba(0, 200, 180, 0.8), inset 0 0 28px 6px rgba(255, 255, 255, 0.72)',
           }}
         />
       )}
 
-      {/* 3. Ultra-Clean Arcade HUD */}
-      <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-2.5 sm:p-3 safe-area-inset">
+      {/* 3. Toy-Pop High-Contrast Game HUD (Safe-Area Inset per game-ui-ux) */}
+      <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between hud-safe-inset text-[#18121E]">
         {/* TOP HUD */}
         <div className="space-y-1.5 max-w-lg w-full mx-auto">
-          {/* Row 1: Minimal Utility & Counters */}
+          {/* Row 1: Tactile Buttons + Solid Comic Counters */}
           <div className="pointer-events-auto flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={onBackToSetup}
-                className="w-8 h-8 rounded-xl bg-black/50 border border-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition"
-                aria-label="戻る"
+                className="toy-btn w-9 h-9 rounded-xl bg-[#FFF8E7] flex items-center justify-center"
+                aria-label="設定に戻る"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <ArrowLeft className="w-4 h-4 stroke-[3]" />
               </button>
               <button
                 type="button"
                 onClick={onToggleMute}
-                className="w-8 h-8 rounded-xl bg-black/50 border border-white/15 backdrop-blur-md flex items-center justify-center active:scale-90 transition"
-                aria-label="音量"
+                className={`toy-btn w-9 h-9 rounded-xl flex items-center justify-center ${
+                  muted ? 'bg-[#FF3355] text-white' : 'bg-[#FFF8E7] text-[#18121E]'
+                }`}
+                aria-label="音量切替"
               >
-                {muted ? (
-                  <VolumeX className="w-4 h-4 text-rose-400" />
-                ) : (
-                  <Volume2 className="w-4 h-4 text-cyan-300" />
-                )}
+                {muted ? <VolumeX className="w-4 h-4 stroke-[2.8]" /> : <Volume2 className="w-4 h-4 stroke-[2.8]" />}
               </button>
-              <div className="px-2.5 py-1 rounded-xl bg-black/50 border border-white/15 backdrop-blur-md text-xs font-black flex items-center gap-1.5">
-                <span className="text-amber-300">{remainingHoles}</span>
-                <span className="text-white/40">/ {state.holes.length}</span>
-                <span className="text-rose-400">💣{state.config.bombCount}</span>
+
+              {/* Solid Printed Counter Plaque */}
+              <div className="toy-pill h-9 px-2.5 rounded-xl flex items-center gap-2 text-xs font-black">
+                <span className="flex items-center gap-1">
+                  <HoleRingIcon className="w-4 h-4" />
+                  <span className="text-sm font-display">{remainingHoles}</span>
+                  <span className="text-[#18121E]/45">/{state.holes.length}</span>
+                </span>
+                <span className="w-0.5 h-4 bg-[#18121E]/20" />
+                <span className="flex items-center gap-0.5 text-[#FF3355]">
+                  <BombIcon className="w-4 h-4" />
+                  <span className="text-sm font-display">{state.config.bombCount}</span>
+                </span>
               </div>
             </div>
 
             {state.safeCombo >= 2 && (
-              <div className="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500/90 to-rose-500/90 border border-amber-200/60 text-xs font-black shadow-md">
-                🔥{state.safeCombo}
+              <div className="toy-pill h-9 px-2.5 -rotate-2 rounded-xl bg-[#FFD233] flex items-center gap-1 font-display text-sm">
+                <FlameBadgeIcon className="w-4 h-4" />
+                <span>×{state.safeCombo}</span>
               </div>
             )}
           </div>
 
-          {/* Row 2: BIG Clear Active Player Name */}
+          {/* Row 2: BIG High-Contrast Active Player Nameplate */}
           {state.phase !== 'exploded' && (
             <div
               key={`turn-${currentPlayer.id}-${state.totalStabbedCount}`}
-              className="flex items-center justify-center gap-2.5 rounded-2xl px-4 py-2 bg-black/60 backdrop-blur-md border-2 shadow-xl animate-slam-in"
-              style={{
-                borderColor: currentPlayer.color,
-                boxShadow: `0 0 22px ${currentPlayer.color}55`,
-              }}
+              className="toy-card rounded-2xl overflow-hidden flex items-stretch animate-slam-in"
             >
-              <span
-                className="w-3.5 h-3.5 rounded-full shrink-0 ring-4 ring-white/30 animate-pulse"
+              {/* Player Color Ribbon Block */}
+              <div
+                className="w-4 shrink-0 border-r-[3px] border-[#18121E]"
                 style={{ backgroundColor: currentPlayer.color }}
               />
-              {currentPlayer.isCpu && <Bot className="w-6 h-6 text-cyan-300 shrink-0" />}
-              <span className="text-2xl sm:text-3xl font-black tracking-tight text-white truncate drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)]">
-                {currentPlayer.name}
-              </span>
+              <div className="flex-1 flex items-center justify-center gap-2 px-3 py-1.5 bg-[#FFF8E7] min-w-0">
+                {currentPlayer.isCpu && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#00C8B4] border-2 border-[#18121E] text-[11px] font-black shrink-0">
+                    <Bot className="w-3.5 h-3.5 stroke-[2.8]" />
+                    CPU
+                  </span>
+                )}
+                <span className="font-display text-2xl sm:text-3xl tracking-tight text-[#18121E] truncate">
+                  {currentPlayer.name}
+                </span>
+              </div>
             </div>
           )}
 
-          {/* Row 3: Compact Player Order Strip */}
-          <div className="pointer-events-auto flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar">
+          {/* Row 3: Compact Toy Sticker Player Order Strip */}
+          <div className="pointer-events-auto flex items-center justify-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
             {state.players.map((p, idx) => {
               const isCurrent = idx === state.currentPlayerIndex && state.phase !== 'exploded';
               return (
                 <div
                   key={p.id}
-                  className={`shrink-0 flex items-center gap-1.5 rounded-full px-2.5 py-1 border text-[11px] transition-all ${
+                  className={`shrink-0 flex items-center gap-1.5 rounded-full px-2.5 py-0.5 border-2 border-[#18121E] text-[11px] font-black transition-transform ${
                     !p.alive
-                      ? 'bg-black/30 border-white/5 opacity-40 line-through'
+                      ? 'bg-[#D6CFC0] text-[#18121E]/45 line-through'
                       : isCurrent
-                        ? 'bg-white/20 border-amber-300 font-black'
-                        : 'bg-black/45 border-white/10 font-bold text-white/80'
+                        ? 'bg-[#FFD233] text-[#18121E] shadow-[0_2px_0_#18121E] scale-105'
+                        : 'bg-[#FFF8E7] text-[#18121E]'
                   }`}
                 >
                   <span
-                    className="w-2 h-2 rounded-full shrink-0"
+                    className="w-2.5 h-2.5 rounded-full border-[1.5px] border-[#18121E] shrink-0"
                     style={{ backgroundColor: p.color }}
                   />
-                  {p.isCpu && <Bot className="w-3 h-3 text-cyan-300 shrink-0" />}
+                  {p.isCpu && <Bot className="w-3 h-3 stroke-[2.8] shrink-0" />}
                   <span className="max-w-[74px] truncate">{p.name}</span>
-                  {!p.alive && <Skull className="w-3 h-3 text-rose-400" />}
+                  {!p.alive && <Skull className="w-3 h-3 text-[#FF3355] stroke-[2.8]" />}
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* BOTTOM DOCK: Auto-fading SAFE callout + Push Lever */}
+        {/* BOTTOM DOCK: Punchy SAFE Comic Callout + Toy Plunger Lever */}
         {state.phase !== 'exploded' && (
-          <div className="pointer-events-auto space-y-2 max-w-lg w-full mx-auto pb-0.5">
+          <div className="pointer-events-auto space-y-2 max-w-lg w-full mx-auto">
             {state.banner && bannerVisible && !showResultModal && (
               <div key={state.banner.id} className="pointer-events-none flex justify-center animate-slam-in">
-                <div
-                  className="px-6 py-1.5 rounded-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-300 border-2 border-white shadow-[0_0_30px_rgba(0,245,212,0.85)]"
-                >
-                  <span className="text-lg font-black tracking-wider text-slate-950 drop-shadow-[0_1px_0_rgba(255,255,255,0.6)]">
+                <div className="-rotate-2 px-6 py-1 rounded-2xl bg-[#FFD233] border-[3.5px] border-[#18121E] shadow-[0_5px_0_#18121E]">
+                  <span className="font-display text-2xl tracking-wider text-[#18121E]">
                     {state.banner.title}
                   </span>
                 </div>
@@ -249,29 +266,36 @@ export const GameHud: React.FC<GameHudProps> = ({
         )}
       </div>
 
-      {/* 4. Non-Blocking Bottom Floating Result Card (upper 75% stays open to tap & fling the ragdoll!) */}
+      {/* 4. Non-Blocking Toy-Pop Bottom Result Card (Upper 75% stays open to tap & fling ragdoll!) */}
       {showResultModal && state.phase === 'exploded' && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 p-3 pb-4">
-          <div className="pointer-events-auto w-full max-w-md mx-auto rounded-3xl bg-[#180d2d]/88 border-2 border-rose-400/80 px-4 py-3.5 backdrop-blur-xl shadow-[0_0_36px_rgba(255,59,107,0.55)] animate-slam-in space-y-3">
+        <div
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3"
+          style={{ paddingBottom: 'max(0.85rem, env(safe-area-inset-bottom))' }}
+        >
+          <div className="pointer-events-auto w-full max-w-md mx-auto rounded-3xl toy-card bg-[#FFF8E7] px-4 py-3.5 animate-slam-in space-y-3 text-[#18121E]">
             <div className="flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="text-2xl font-black text-white truncate">
-                  💥 {loser?.name ?? 'PLAYER'} OUT!
-                </h2>
-                {winner && (
-                  <div className="inline-flex items-center gap-1 text-sm font-black text-amber-300 mt-0.5">
-                    <Trophy className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{winner.name} WIN!</span>
-                  </div>
-                )}
+              <div className="flex items-center gap-2 min-w-0">
+                <BoomStarIcon className="w-8 h-8 shrink-0" />
+                <div className="min-w-0">
+                  <h2 className="font-display text-2xl text-[#FF3355] truncate leading-tight">
+                    {loser?.name ?? 'PLAYER'} OUT!
+                  </h2>
+                  {winner && (
+                    <div className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded-lg bg-[#FFD233] border-2 border-[#18121E] text-xs font-black">
+                      <CrownBadgeIcon className="w-4 h-4 shrink-0" />
+                      <span className="truncate">{winner.name} WIN!</span>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0 text-xs font-black">
-                <span className="px-2.5 py-1 rounded-full bg-white/10 text-white/85">
-                  🔥 {state.safeCombo}
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className="toy-pill px-2.5 py-1 rounded-xl bg-[#FFD233] flex items-center gap-1 font-display text-xs">
+                  <FlameBadgeIcon className="w-4 h-4" />
+                  <span>{state.safeCombo}</span>
                 </span>
                 {isSurvivalContinuing && (
-                  <span className="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-200">
+                  <span className="toy-pill px-2.5 py-1 rounded-xl bg-[#00C8B4] font-display text-xs">
                     残{aliveCount}
                   </span>
                 )}
@@ -282,9 +306,9 @@ export const GameHud: React.FC<GameHudProps> = ({
               <button
                 type="button"
                 onClick={onBackToSetup}
-                className="px-4 py-3 rounded-2xl font-black text-sm bg-white/10 border border-white/15 text-white/85 flex items-center justify-center gap-1.5 active:scale-95 transition shrink-0"
+                className="toy-btn px-4 py-3 rounded-2xl bg-white font-black text-sm flex items-center justify-center gap-1.5 shrink-0"
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="w-4 h-4 stroke-[2.8]" />
                 <span>設定</span>
               </button>
 
@@ -292,17 +316,17 @@ export const GameHud: React.FC<GameHudProps> = ({
                 <button
                   type="button"
                   onClick={onNextSurvivalRound}
-                  className="flex-1 py-3 rounded-2xl font-black text-base bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-rose-500 text-white shadow-lg active:scale-[0.97] transition"
+                  className="toy-btn-lg flex-1 py-3 rounded-2xl bg-[#00C8B4] text-[#18121E] font-display text-lg tracking-wide"
                 >
-                  次の樽へ →
+                  次の樽へ!
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={onRematch}
-                  className="flex-1 py-3 rounded-2xl font-black text-base bg-gradient-to-r from-rose-500 via-amber-500 to-fuchsia-500 text-white shadow-lg active:scale-[0.97] transition"
+                  className="toy-btn-lg flex-1 py-3 rounded-2xl bg-[#FF3355] text-white font-display text-lg tracking-wide"
                 >
-                  🔥 もう一回
+                  もう一回!
                 </button>
               )}
             </div>

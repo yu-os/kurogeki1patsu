@@ -180,8 +180,8 @@ export function resolveStab(state: GameState, holeIndex: number, didFeint: boole
         banner: {
           id: bannerCounter++,
           kind: 'boom',
-          title: `💥 ${current.name} OUT!!`,
-          accentColor: '#ff3b6b',
+          title: `${current.name} OUT!`,
+          accentColor: '#ff3355',
         },
       };
     }
@@ -198,8 +198,8 @@ export function resolveStab(state: GameState, holeIndex: number, didFeint: boole
       banner: {
         id: bannerCounter++,
         kind: 'eliminated',
-        title: `💥 ${current.name} 脱落`,
-        accentColor: '#ff3b6b',
+        title: `${current.name} 脱落!`,
+        accentColor: '#ff3355',
       },
     };
   }

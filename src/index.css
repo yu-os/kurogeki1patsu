@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+:root {
+  --toy-ink: #18121e;
+  --toy-paper: #fff8e7;
+  --toy-cream: #f5e9ce;
+  --toy-yellow: #ffd233;
+  --toy-red: #ff3355;
+  --toy-cyan: #00c8b4;
+  --toy-blue: #2d8cff;
+}
+
 @layer base {
   html,
   body,
@@ -8,21 +18,119 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #140b24;
-    font-family: 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', system-ui, -apple-system, sans-serif;
+    background-color: #18121e;
+    font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic UI', system-ui, sans-serif;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
   }
 }
 
+/* Display comic arcade font */
+.font-display {
+  font-family: 'Dela Gothic One', 'M PLUS Rounded 1c', sans-serif;
+}
+
+/* Safe area insets per game-ui-ux skill */
+.hud-safe-inset {
+  padding-top: max(0.65rem, env(safe-area-inset-top));
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+
+/* Comic ink-stroked toy title logo */
+.toy-logo-text {
+  font-family: 'Dela Gothic One', sans-serif;
+  color: #ffd233;
+  -webkit-text-stroke: 2.5px #18121e;
+  paint-order: stroke fill;
+  text-shadow:
+    0 5px 0 #18121e,
+    3px 5px 0 #18121e,
+    -2px 5px 0 #18121e,
+    0 9px 0 rgba(255, 51, 85, 0.9);
+}
+
+.toy-callout-text {
+  font-family: 'Dela Gothic One', sans-serif;
+  -webkit-text-stroke: 2px #18121e;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 #18121e;
+}
+
+/* Tactile printed toy surfaces (opaque, bold ink border, hard comic shadow — zero AI glassmorphism!) */
+.toy-sheet {
+  background-color: var(--toy-paper);
+  background-image: radial-gradient(rgba(24, 18, 30, 0.065) 1.25px, transparent 1.25px);
+  background-size: 12px 12px;
+  border: 3.5px solid var(--toy-ink);
+  box-shadow: 0 -6px 0 rgba(24, 18, 30, 0.35);
+}
+
+.toy-card {
+  background-color: var(--toy-paper);
+  border: 3px solid var(--toy-ink);
+  box-shadow: 0 5px 0 var(--toy-ink);
+}
+
+.toy-pill {
+  background-color: var(--toy-paper);
+  border: 2.5px solid var(--toy-ink);
+  box-shadow: 0 3px 0 var(--toy-ink);
+}
+
+/* Tactile physical arcade button: depresses smoothly on active press! */
+.toy-btn {
+  border: 3px solid var(--toy-ink);
+  box-shadow: 0 4px 0 var(--toy-ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.1s ease;
+}
+
+.toy-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--toy-ink);
+}
+
+.toy-btn-lg {
+  border: 3.5px solid var(--toy-ink);
+  box-shadow: 0 6px 0 var(--toy-ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.toy-btn-lg:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--toy-ink);
+}
+
+/* Diagonal comic hazard stripes for the push-to-stab lever track */
+.toy-hazard-bg {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ffd233,
+    #ffd233 14px,
+    #ffe580 14px,
+    #ffe580 28px
+  );
+}
+
+.toy-hazard-danger {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ff3355,
+    #ff3355 14px,
+    #ff6680 14px,
+    #ff6680 28px
+  );
+}
+
 @keyframes slam-in {
   0% {
     opacity: 0;
-    transform: scale(1.65) rotate(-4deg);
+    transform: scale(1.45) rotate(-5deg);
   }
-  55% {
+  58% {
     opacity: 1;
-    transform: scale(0.95) rotate(1.5deg);
+    transform: scale(0.94) rotate(2deg);
   }
   100% {
     opacity: 1;
@@ -57,28 +165,6 @@
   }
 }
 
-@keyframes float-bounce {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-.animate-slam-in {
-  animation: slam-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-speedlines {
-  animation: speedline-spin 14s linear infinite;
-}
-
-.animate-glass-crack {
-  animation: glass-flash 0.26s ease-out forwards;
-}
-
 @keyframes safe-edge-flash {
   0% {
     opacity: 0.95;
@@ -90,15 +176,22 @@
   }
 }
 
+.animate-slam-in {
+  animation: slam-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-speedlines {
+  animation: speedline-spin 14s linear infinite;
+}
+
+.animate-glass-crack {
+  animation: glass-flash 0.26s ease-out forwards;
+}
+
 .animate-safe-flash {
   animation: safe-edge-flash 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.animate-float-bounce {
-  animation: float-bounce 1.8s ease-in-out infinite;
-}
-
-/* Safe scrollbar hiding for horizontal player strip */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
